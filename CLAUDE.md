@@ -65,6 +65,7 @@ run.py
     ├── scorer/risk_scorer.py  # RiskScorer + RiskReport dataclass
     ├── utils/
     │   ├── ip_blocker.py      # SQLite-backed IP blocklist
+    │   ├── imap_fetcher.py    # IMAP client (list folders, fetch headers, fetch raw RFC822)
     │   └── pdf_reporter.py    # fpdf2 report export
     └── dashboard/
         ├── models.py          # SQLite ORM (init_db, save/get/list/delete)
@@ -146,15 +147,24 @@ The homograph detector (`analyzer/homograph_detector.py`) runs in parallel and c
 
 ### Layer 6 — AbuseIPDB IP Reputation (`analyzer/abuseipdb_analyzer.py`)
 
-Extracts public IPs from `Received:` headers (and `X-Originating-IP` if present) and queries the AbuseIPDB v2 `/check` endpoint. Checks up to 5 IPs, looking back 90 days.
+Extracts public IPs from three sources in priority order, deduplicating across all three:
+
+1. **`X-Originating-IP` header** — direct sender indicator; stripped of surrounding brackets before parsing
+2. **`Received:` headers** — scanned with `\b(\d{1,3}(?:\.\d{1,3}){3})\b` (catches both `[IP]` and bare IP formats; explicit `str()` conversion handles `email.policy.default` header objects)
+3. **Email body text** — IPs mentioned in the body (e.g. a "suspicious login from" line) are extracted and checked with lower priority
+
+Up to 5 IPs are checked against the AbuseIPDB v2 `/check` endpoint (90-day lookback). Private/loopback ranges are always excluded.
 
 | Confidence score | Severity | Score added | Auto-block? |
 |---|---|---|---|
 | ≥ 90% | critical | +30 | Yes |
 | ≥ 80% (configurable threshold) | high | +20 | Yes |
 | ≥ 30% | medium | +10 | No |
+| < 30% | low | 0 | No |
 
 Auto-blocked IPs are written to the SQLite blocklist. On subsequent analyses, any sender IP already on the blocklist adds +25 per entry and forces a `critical` flag (triggering the auto-elevate rule described below).
+
+The analyzer calls `_effective_key()` at request time rather than reading `self.api_key` (set at construction). This mirrors the `_api_key()` pattern in `app.py` and ensures the key is always read live from `os.environ`, picking up `.env` values loaded by `run.py` even if the analyzer was instantiated before the key was available.
 
 ### Layer 7 — SentinelAI AI Assessment (`analyzer/sentinel_ai.py`)
 
@@ -233,8 +243,23 @@ score = min(100, int(combined))
 | `/blocklist` | GET | View IP blocklist |
 | `/blocklist/add` | POST | Add IP manually |
 | `/blocklist/<ip>/remove` | POST | Remove IP |
+| `/inbox` | GET | Live IMAP inbox — lists emails with folder tabs and Scan buttons |
+| `/inbox/scan/<uid>` | GET | Fetch one email by UID over TLS and run full analysis |
+| `/inbox/test` | GET | JSON health-check for the IMAP connection |
 | `/sample/<1\|2\|3>` | GET | Load a sample `.eml` (JSON) |
 | `/api/analyze` | POST | REST endpoint — JSON body `{"email": "..."}` |
+
+---
+
+## IMAP live inbox (`utils/imap_fetcher.py`)
+
+Connects to any IMAP server over TLS (port 993). Configure via `.env` or environment variables — see the config table below.
+
+**Folder listing** (`IMAPFetcher.list_folders()`): issues an IMAP `LIST` command and parses each response line with a regex that handles both quoted (`"Sent Items"`) and unquoted (`Spam`) folder names. Returns folder metadata including message count (`STATUS … MESSAGES`), and flags: `is_spam` (detected via `\Junk`/`\Spam` IMAP flags or common names like `Spam`, `Junk`, `Bulk`), `is_trash`, `is_sent`. Folders are sorted: INBOX → Spam/Junk → Sent → Trash → rest.
+
+**Inbox page** (`/inbox`): renders Bootstrap nav-tabs, one per folder, each showing the live message count. Spam/Junk tabs get a warning triangle icon and an amber badge. Reply-To mismatches are highlighted in amber.
+
+**Scanning** (`/inbox/scan/<uid>?folder=…`): fetches the full `RFC822` raw message for the given UID from the specified folder over TLS, then passes it directly into `run_analysis()` — the same pipeline used by the paste/upload form. Redirects to the resulting report page.
 
 ---
 
@@ -242,6 +267,11 @@ score = min(100, int(combined))
 
 | Key | Default | Description |
 |---|---|---|
+| `IMAP_SERVER` | — | IMAP hostname (e.g. `mail.a.hostedemail.com`) |
+| `IMAP_PORT` | 993 | IMAP SSL port |
+| `IMAP_USER` | — | IMAP login username |
+| `IMAP_PASSWORD` | — | IMAP login password |
+| `IMAP_FETCH_LIMIT` | 20 | Max emails shown per folder in `/inbox` |
 | `VT_TIMEOUT` | 10 s | VirusTotal request timeout |
 | `VT_MAX_URLS` | 5 | Max URLs submitted to VT per email |
 | `WHOIS_TIMEOUT` | 6 s | WHOIS socket timeout |
