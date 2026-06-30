@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Live Inbox — Lion PhishGuard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-10 col-lg-12">
+
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="page-title mb-0">
+        <i class="fa-solid fa-envelope-open-text text-info me-2"></i>Live Inbox Scanner
+        <small class="fs-6 text-muted ms-2 fw-normal">{{ imap_user }}</small>
+      </h2>
+      <div class="d-flex gap-2">
+        <a href="/inbox/test" class="btn btn-sm btn-outline-info" target="_blank">
+          <i class="fa-solid fa-plug me-1"></i>Test Connection
+        </a>
+        <a href="{{ url_for('inbox', folder=current_folder) }}" class="btn btn-sm btn-outline-secondary">
+          <i class="fa-solid fa-rotate me-1"></i>Refresh
+        </a>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ 'danger' if cat == 'error' else cat }} alert-dismissible fade show">
+          {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- Folder tabs -->
+    {% if folders %}
+    <ul class="nav nav-tabs mb-0" style="border-bottom:none;">
+      {% for f in folders %}
+        {% set is_active = (f.name == current_folder) %}
+        {% if f.is_spam %}
+          {% set tab_color = "text-warning" %}
+          {% set icon = "fa-triangle-exclamation" %}
+        {% elif f.is_trash %}
+          {% set tab_color = "text-secondary" %}
+          {% set icon = "fa-trash" %}
+        {% elif f.is_sent %}
+          {% set tab_color = "text-muted" %}
+          {% set icon = "fa-paper-plane" %}
+        {% elif f.name|upper == "INBOX" %}
+          {% set tab_color = "text-info" %}
+          {% set icon = "fa-inbox" %}
+        {% else %}
+          {% set tab_color = "text-muted" %}
+          {% set icon = "fa-folder" %}
+        {% endif %}
+        <li class="nav-item">
+          <a class="nav-link {{ tab_color }} {% if is_active %}active fw-semibold text-white bg-dark border-bottom-0{% endif %}"
+             href="{{ url_for('inbox', folder=f.name) }}"
+             style="{% if is_active %}border-color:#495057 #495057 #1a1f2e;{% endif %}">
+            <i class="fa-solid {{ icon }} me-1 small"></i>
+            {{ f.name }}
+            {% if f.count > 0 %}
+              <span class="badge rounded-pill ms-1
+                {% if is_active and f.is_spam %}bg-warning text-dark
+                {% elif is_active %}bg-info text-dark
+                {% elif f.is_spam %}bg-warning text-dark
+                {% else %}bg-secondary{% endif %}"
+                style="font-size:0.65rem;">{{ f.count }}</span>
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Email table card -->
+    <div class="card card-dark" style="border-top-left-radius:0;">
+
+      {% if error %}
+      <div class="card-body">
+        <div class="alert alert-danger mb-0">
+          <i class="fa-solid fa-circle-exclamation me-2"></i>
+          <strong>IMAP Error:</strong> {{ error }}
+        </div>
+      </div>
+
+      {% elif emails %}
+      <div class="card-header d-flex align-items-center justify-content-between py-2">
+        <span class="small">
+          <i class="fa-solid fa-list me-2 text-info"></i>
+          Showing <strong>{{ emails|length }}</strong> most recent in
+          <strong>{{ current_folder }}</strong>
+          {% if current_folder|lower in ['spam','junk','bulk'] or
+                folders|selectattr('name','equalto',current_folder)|selectattr('is_spam')|list %}
+            <span class="badge bg-warning text-dark ms-1">
+              <i class="fa-solid fa-triangle-exclamation me-1"></i>Spam Folder
+            </span>
+          {% endif %}
+        </span>
+        <span class="text-muted small">Click <strong>Scan</strong> to run full PhishGuard analysis</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0 align-middle">
+          <thead class="table-secondary" style="font-size:0.78rem;">
+            <tr>
+              <th style="width:36%">Subject</th>
+              <th style="width:24%">From</th>
+              <th style="width:18%">Reply-To</th>
+              <th style="width:14%">Date</th>
+              <th style="width:8%" class="text-center">Scan</th>
+            </tr>
+          </thead>
+          <tbody style="font-size:0.82rem;">
+            {% for em in emails %}
+            <tr>
+              <td class="text-truncate" style="max-width:0">
+                <span title="{{ em.subject }}">{{ em.subject[:80] }}</span>
+              </td>
+              <td class="text-truncate text-info" style="max-width:0" title="{{ em.from }}">
+                {{ em.from[:55] }}
+              </td>
+              <td class="text-truncate" style="max-width:0">
+                {% if em.reply_to and em.reply_to != em.from %}
+                  <span class="text-warning" title="{{ em.reply_to }}">
+                    <i class="fa-solid fa-arrow-turn-down me-1" style="font-size:0.65rem;"></i>
+                    {{ em.reply_to[:40] }}
+                  </span>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="text-muted" style="white-space:nowrap;font-size:0.75rem;">
+                {{ em.date[:16] if em.date else '—' }}
+              </td>
+              <td class="text-center">
+                <a href="{{ url_for('inbox_scan', uid=em.uid, folder=current_folder) }}"
+                   class="btn btn-sm btn-danger py-0 px-2"
+                   title="Fetch full message and scan">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% else %}
+      <div class="card-body text-center py-5 text-muted">
+        <i class="fa-solid fa-inbox fa-3x mb-3 d-block opacity-25"></i>
+        No emails found in <strong>{{ current_folder }}</strong>.
+      </div>
+      {% endif %}
+
+    </div><!-- /card -->
+
+    <p class="text-muted small mt-3">
+      <i class="fa-solid fa-lock me-1"></i>
+      Fetched over TLS (IMAPS port 993). Email content is analysed locally — nothing is sent externally.
+      Reply-To mismatches shown in <span class="text-warning">amber</span> are a common phishing signal.
+    </p>
+
+  </div>
+</div>
+{% endblock %}

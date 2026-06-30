@@ -1,5 +1,9 @@
 import os
 import sys
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).parent / ".env", override=True)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 

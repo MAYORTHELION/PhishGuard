@@ -29,3 +29,9 @@ class Config:
     # SentinelAI
     SENTINEL_MODEL = os.environ.get("SENTINEL_MODEL", "claude-haiku-4-5-20251001")
     SENTINEL_MAX_TOKENS = 1024
+    # IMAP live inbox
+    IMAP_SERVER   = os.environ.get("IMAP_SERVER", "")
+    IMAP_PORT     = int(os.environ.get("IMAP_PORT", "993"))
+    IMAP_USER     = os.environ.get("IMAP_USER", "")
+    IMAP_PASSWORD = os.environ.get("IMAP_PASSWORD", "")
+    IMAP_FETCH_LIMIT = int(os.environ.get("IMAP_FETCH_LIMIT", "20"))

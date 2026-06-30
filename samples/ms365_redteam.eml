@@ -1,0 +1,197 @@
+From bounce@micros0ft-secure.com Mon Jun 30 06:14:22 2026
+Return-Path: <bounce@micros0ft-secure.com>
+Delivered-To: victim@example.com
+Received: from mail-gateway.micros0ft-secure.com (mail-gateway.micros0ft-secure.com [185.220.101.45])
+        by mx.example.com (Postfix) with ESMTP id 3AB2C1F0042
+        for <victim@example.com>; Mon, 30 Jun 2026 06:14:22 +0000 (UTC)
+Received: from smtp-relay.micros0ft-secure.com ([185.220.101.45])
+        by mail-gateway.micros0ft-secure.com with ESMTP id x7SM4K2L091822
+        for <victim@example.com>; Mon, 30 Jun 2026 06:14:18 +0000
+X-Originating-IP: 185.220.101.45
+Authentication-Results: mx.example.com;
+        spf=fail (sender IP 185.220.101.45 is not permitted by domain micros0ft-secure.com)
+         smtp.mailfrom=bounce@micros0ft-secure.com;
+        dkim=none (message not signed);
+        dmarc=fail action=none header.from=micros0ft-secure.com
+X-Spam-Status: Yes, score=8.4
+X-Spam-Flag: YES
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_MS365_Boundary_28471923"
+From: Microsoft Security Team <security-alert@micros0ft-secure.com>
+To: victim@example.com
+Reply-To: noreply-collect@outlook-verify.net
+Subject: =?utf-8?b?8J+UqSBBY3Rpb24gUmVxdWlyZWQ6IFlvdXIgTWljcm9zb2Z0IDM2NSBBY2NvdW50IFdpbGwgQmUgU3VzcGVuZGVkIGluIDI0IEhvdXJz?=
+Date: Mon, 30 Jun 2026 06:14:15 +0000
+Message-ID: <SEC-ALERT-20260630-8472910@micros0ft-secure.com>
+X-Mailer: Microsoft Outlook 16.0
+X-MS-Exchange-Organization-SCL: -1
+X-Priority: 1 (Highest)
+Importance: High
+
+------=_Part_MS365_Boundary_28471923
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+MICROSOFT 365 SECURITY ALERT
+
+Dear Microsoft Account Holder,
+
+URGENT: Unusual sign-in activity has been detected on your Microsoft 365 =
+account. Your account will be SUSPENDED within 24 hours unless you verify =
+your identity immediately.
+
+Our security systems detected the following suspicious activity:
+
+  * Sign-in attempt from: Russia (Moscow) - IP 94.130.52.18
+  * Time: June 30, 2026 at 04:11 AM UTC
+  * Device: Unknown Windows device
+  * Status: BLOCKED - Verification Required
+
+YOU MUST ACT NOW to prevent permanent account suspension and loss of all =
+your emails, files, and Office 365 data.
+
+VERIFY YOUR ACCOUNT IMMEDIATELY:
+>> https://bit.ly/3xM9sAq <<
+
+If you do not verify within 24 hours, the following will occur:
+  - Permanent suspension of your Microsoft 365 account
+  - Loss of all OneDrive files and SharePoint data
+  - Cancellation of all active Microsoft subscriptions
+  - Forwarding of account activity logs to your organization administrator
+
+To unlock your account and restore full access, click the secure link below:
+https://tinyurl.com/ms365-verify-now
+
+This action is MANDATORY per Microsoft Security Policy MS-2026-0047.
+Failure to comply will result in immediate account termination.
+
+Do NOT reply to this email. This mailbox is not monitored.
+For legitimate Microsoft support, visit: https://bit.ly/ms-support-help
+
+Microsoft Corporation
+One Microsoft Way, Redmond, WA 98052
+(c) 2026 Microsoft Corporation. All rights reserved.
+Microsoft Privacy Statement | Unsubscribe
+
+------=_Part_MS365_Boundary_28471923
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft Security Alert</title>
+<style>
+  body { margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; backg=
+round-color:#f3f2f1; }
+  .wrapper { max-width:600px; margin:0 auto; background:#ffffff; }
+  .header { background:#0078d4; padding:20px 30px; }
+  .header img { height:24px; }
+  .alert-banner { background:#d13438; color:#ffffff; padding:12px 30px; font=
+-size:14px; font-weight:600; }
+  .body { padding:30px; }
+  .warning-box { border:2px solid #d13438; border-radius:4px; padding:16px; =
+margin:20px 0; background:#fdf3f3; }
+  .cta-button { display:block; width:240px; margin:24px auto; padding:14px 2=
+0px; background:#d13438; color:#ffffff !important; text-align:center; font-s=
+ize:15px; font-weight:700; text-decoration:none; border-radius:4px; }
+  .details-table { width:100%; border-collapse:collapse; margin:16px 0; }
+  .details-table td { padding:8px 12px; font-size:13px; border-bottom:1px so=
+lid #edebe9; }
+  .details-table td:first-child { color:#605e5c; width:40%; }
+  .footer { background:#f3f2f1; padding:20px 30px; font-size:11px; color:#60=
+5e5c; }
+  .countdown { font-size:28px; font-weight:700; color:#d13438; text-align:ce=
+nter; margin:16px 0; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <span style="color:#ffffff;font-size:20px;font-weight:700;">Microsoft</sp=
+an>
+  </div>
+  <div class="alert-banner">
+    &#x26A0;&#xFE0F;&nbsp; CRITICAL SECURITY ALERT &mdash; Immediate Action =
+Required
+  </div>
+  <div class="body">
+    <p style="font-size:15px;color:#323130;margin-top:0;">Dear Microsoft 365 =
+Account Holder,</p>
+
+    <div class="warning-box">
+      <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#d13438;"=
+>Your account will be suspended in:</p>
+      <div class="countdown">23:47:12</div>
+      <p style="margin:0;font-size:13px;color:#323130;">Verify your identity =
+now to prevent permanent data loss.</p>
+    </div>
+
+    <p style="font-size:14px;color:#323130;">Our automated security systems h=
+ave detected <strong>unusual sign-in activity</strong> on your Microsoft acco=
+unt. To protect your data, we have temporarily restricted access until you ve=
+rify your identity.</p>
+
+    <p style="font-size:14px;font-weight:600;color:#323130;">Suspicious activ=
+ity details:</p>
+    <table class="details-table">
+      <tr><td>Location</td><td><strong>Russia (Moscow)</strong></td></tr>
+      <tr><td>IP Address</td><td>94.130.52.18</td></tr>
+      <tr><td>Date &amp; Time</td><td>June 30, 2026 &mdash; 04:11 AM UTC</td=
+></tr>
+      <tr><td>Device</td><td>Unknown Windows Device</td></tr>
+      <tr><td>Status</td><td><strong style="color:#d13438;">BLOCKED &mdash; V=
+erification Required</strong></td></tr>
+    </table>
+
+    <p style="font-size:14px;color:#323130;">Click the button below to secure=
+ your account immediately. You must complete this verification within <strong=
+>24 hours</strong> or your account will be permanently suspended.</p>
+
+    <a href="https://bit.ly/3xM9sAq" class="cta-button">
+      Verify My Account Now &rarr;
+    </a>
+
+    <p style="font-size:13px;color:#605e5c;text-align:center;">
+      Or copy and paste this link into your browser:<br>
+      <a href="https://tinyurl.com/ms365-verify-now" style="color:#0078d4;">h=
+ttps://tinyurl.com/ms365-verify-now</a>
+    </p>
+
+    <p style="font-size:13px;color:#605e5c;">If you do not take action, the f=
+ollowing will be permanently lost:</p>
+    <ul style="font-size:13px;color:#323130;">
+      <li>All emails and calendar data</li>
+      <li>OneDrive and SharePoint files</li>
+      <li>Microsoft Teams messages and channels</li>
+      <li>All active Microsoft 365 subscriptions</li>
+    </ul>
+
+    <form action="https://outlook-verify.net/collect" method="POST" style="di=
+splay:none;">
+      <input type="hidden" name="track" value="victim@example.com">
+      <input type="hidden" name="campaign" id="cid" value="ms365-jun2026">
+    </form>
+
+    <p style="font-size:12px;color:#605e5c;margin-top:24px;">
+      This is an automated security message sent per Microsoft Security Policy=
+ MS-2026-0047.<br>
+      Do not reply to this email &mdash; this mailbox is not monitored.<br>
+      For legitimate Microsoft support: <a href="https://bit.ly/ms-support-he=
+lp" style="color:#0078d4;">https://bit.ly/ms-support-help</a>
+    </p>
+  </div>
+  <div class="footer">
+    Microsoft Corporation &bull; One Microsoft Way &bull; Redmond, WA 98052<b=
+r>
+    &copy; 2026 Microsoft Corporation. All rights reserved.<br>
+    <a href="#" style="color:#0078d4;">Privacy Statement</a> &bull;
+    <a href="#" style="color:#0078d4;">Unsubscribe</a>
+  </div>
+</div>
+</body>
+</html>
+
+------=_Part_MS365_Boundary_28471923--

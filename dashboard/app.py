@@ -22,6 +22,7 @@ from scorer.risk_scorer import RiskScorer
 from dashboard.models import init_db, save_analysis, get_analysis, list_analyses, delete_analysis
 from utils.ip_blocker import IPBlocker
 from utils.pdf_reporter import generate_pdf
+from utils.imap_fetcher import IMAPFetcher
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -68,6 +69,19 @@ def _get_sentinel():
 
 def _get_blocker():
     return IPBlocker(_cfg("DATABASE_PATH"))
+
+
+def _get_imap():
+    return IMAPFetcher(
+        server=_api_key("IMAP_SERVER") or _cfg("IMAP_SERVER"),
+        port=_cfg("IMAP_PORT"),
+        user=_api_key("IMAP_USER") or _cfg("IMAP_USER"),
+        password=_api_key("IMAP_PASSWORD") or _cfg("IMAP_PASSWORD"),
+    )
+
+
+def _imap_configured() -> bool:
+    return bool(_api_key("IMAP_SERVER") or _cfg("IMAP_SERVER"))
 
 
 def _allowed_file(filename):
@@ -142,6 +156,25 @@ def index():
     return render_template("index.html")
 
 
+def _run_analysis_and_redirect(raw_email):
+    """Shared logic: analyse raw_email bytes/str, save, redirect to report."""
+    try:
+        report = run_analysis(raw_email)
+    except Exception as e:
+        flash(f"Analysis failed: {e}", "error")
+        return redirect(url_for("index"))
+    meta = report.get("email_meta", {})
+    analysis_id = save_analysis(
+        _cfg("DATABASE_PATH"),
+        subject=meta.get("subject", "(no subject)"),
+        sender=meta.get("from_address", "unknown"),
+        score=report["score"],
+        verdict=report["verdict"],
+        report=report,
+    )
+    return redirect(url_for("report", analysis_id=analysis_id))
+
+
 @app.route("/analyze", methods=["POST"])
 def analyze():
     raw_email = None
@@ -158,22 +191,7 @@ def analyze():
         flash("Please paste an email or upload an .eml file.", "error")
         return redirect(url_for("index"))
 
-    try:
-        report = run_analysis(raw_email)
-    except Exception as e:
-        flash(f"Analysis failed: {e}", "error")
-        return redirect(url_for("index"))
-
-    meta = report.get("email_meta", {})
-    analysis_id = save_analysis(
-        _cfg("DATABASE_PATH"),
-        subject=meta.get("subject", "(no subject)"),
-        sender=meta.get("from_address", "unknown"),
-        score=report["score"],
-        verdict=report["verdict"],
-        report=report,
-    )
-    return redirect(url_for("report", analysis_id=analysis_id))
+    return _run_analysis_and_redirect(raw_email)
 
 
 @app.route("/report/<int:analysis_id>")
@@ -234,6 +252,47 @@ def blocklist_remove(ip):
     _get_blocker().remove(ip)
     flash(f"IP {ip} removed from blocklist.", "success")
     return redirect(url_for("blocklist"))
+
+
+@app.route("/inbox")
+def inbox():
+    if not _imap_configured():
+        flash("IMAP not configured. Set IMAP_SERVER, IMAP_USER, IMAP_PASSWORD environment variables.", "warning")
+        return redirect(url_for("index"))
+    folder = request.args.get("folder", "INBOX")
+    imap = _get_imap()
+    limit = _cfg("IMAP_FETCH_LIMIT")
+    emails = imap.fetch_headers(folder=folder, limit=limit)
+    folders = imap.list_folders()
+    error = emails[0].get("error") if emails and "error" in emails[0] else None
+    return render_template("inbox.html",
+        emails=emails if not error else [],
+        folders=folders,
+        current_folder=folder,
+        imap_user=_api_key("IMAP_USER") or _cfg("IMAP_USER"),
+        error=error,
+    )
+
+
+@app.route("/inbox/scan/<uid>")
+def inbox_scan(uid):
+    if not _imap_configured():
+        abort(400)
+    folder = request.args.get("folder", "INBOX")
+    imap = _get_imap()
+    raw = imap.fetch_raw(uid, folder=folder)
+    if not raw:
+        flash("Could not fetch email from server.", "danger")
+        return redirect(url_for("inbox", folder=folder))
+    return _run_analysis_and_redirect(raw)
+
+
+@app.route("/inbox/test")
+def inbox_test():
+    if not _imap_configured():
+        return jsonify({"ok": False, "error": "IMAP not configured"})
+    result = _get_imap().test_connection()
+    return jsonify(result)
 
 
 @app.route("/sample/<int:sample_id>")
