@@ -1,0 +1,125 @@
+Delivered-To: user@company.com
+Received: from smtp.microsoft-account-security.net (unknown [91.108.4.200])
+        by inbound.company.com with ESMTP id b5fg23456;
+        Wed, 17 Jan 2024 14:05:33 +0000
+Received: from localhost (localhost [127.0.0.1])
+        by smtp.microsoft-account-security.net with ESMTP id j9sm2345678;
+        Wed, 17 Jan 2024 14:05:30 +0000
+Authentication-Results: inbound.company.com;
+       spf=softfail (microsoft-account-security.net: 91.108.4.200 is not permitted) smtp.mailfrom=no-reply@microsoft-account-security.net;
+       dkim=none (no signature);
+       dmarc=none
+Return-Path: <no-reply@microsoft-account-security.net>
+From: Microsoft Account Team <no-reply@microsoft-account-security.net>
+To: user@company.com
+Reply-To: microsoft-support-recovery@gmail.com
+Date: Wed, 17 Jan 2024 14:05:28 +0000
+Subject: Action Required: Your Microsoft account password expires in 24 hours
+Message-ID: <20240117140528.b2c3d4e5@microsoft-account-security.net>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_12345_987654321.1705499128000"
+X-Priority: 1
+X-MS-Exchange-Organization-SCL: -1
+
+------=_Part_12345_987654321.1705499128000
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+Microsoft Account Security Alert
+
+Dear Account Holder,
+
+We noticed your Microsoft account (user@company.com) password is set to expire within 24 hours.
+
+URGENT: If you do not update your password immediately, you will lose access to:
+- Outlook / Office 365
+- OneDrive files
+- Microsoft Teams
+
+Act now to keep your account active:
+
+https://microsoft-account-security.net/password/renew?id=USR-78234&token=3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+If you do not click immediately, your account will be suspended and all data deleted after 48 hours.
+
+To verify your identity, you will need to enter:
+- Current password
+- New password
+- Phone number for verification
+- Credit card on file (for identity verification only)
+
+This is your final notice. Failure to act will result in permanent account termination.
+
+Microsoft Account Security Team
+One Microsoft Way, Redmond, WA 98052
+
+------=_Part_12345_987654321.1705499128000
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f3f2f1; }
+  .wrap { max-width: 600px; margin: 0 auto; background: #ffffff; }
+  .ms-header { background: #0078d4; padding: 18px 24px; display: flex; align-items: center; }
+  .ms-logo { color: white; font-size: 22px; font-weight: 300; letter-spacing: -0.5px; }
+  .ms-logo strong { font-weight: 700; }
+  .content { padding: 32px 40px; color: #323130; }
+  .alert-banner { background: #FFF4CE; border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 16px 0; border-radius: 0 4px 4px 0; font-size: 14px; }
+  .cta-button { display: inline-block; background: #0078d4; color: #ffffff !important; text-decoration: none; padding: 12px 28px; border-radius: 2px; font-size: 15px; font-weight: 600; margin: 16px 0; }
+  .footer-section { background: #f3f2f1; padding: 16px 40px; font-size: 11px; color: #605e5c; border-top: 1px solid #edebe9; }
+  .timer { font-size: 32px; font-weight: 700; color: #d13438; text-align: center; margin: 10px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ms-header">
+    <div class="ms-logo"><strong>Microsoft</strong></div>
+  </div>
+  <div class="content">
+    <h2 style="font-weight:600;font-size:20px;color:#323130;">Your password expires soon</h2>
+
+    <div class="alert-banner">
+      &#9888; <strong>Action Required:</strong> Your password will expire in 24 hours.
+    </div>
+
+    <p>Dear Account Holder,</p>
+    <p>We noticed that your Microsoft account password associated with <strong>user@company.com</strong>
+    is scheduled to expire. Immediate action is required to prevent loss of access to your account.</p>
+
+    <div class="timer">23:47:12</div>
+    <p style="text-align:center;color:#d13438;font-size:13px;">Time remaining before account suspension</p>
+
+    <p>Click the button below to verify your identity and update your password. Your account will be
+    suspended if no action is taken within 24 hours.</p>
+
+    <div style="text-align:center;">
+      <a href="https://microsoft-account-security.net/password/renew?id=USR-78234&amp;token=3fa85f64-5717-4562-b3fc-2c963f66afa6&amp;redirect=https://login.microsoftonline.com" class="cta-button">
+        Update Password Now
+      </a>
+    </div>
+
+    <p>You will need to enter your credentials to confirm your identity. Please have ready:</p>
+    <ul>
+      <li>Current Microsoft password</li>
+      <li>Payment method on file (credit card information required for verification)</li>
+    </ul>
+
+    <p><strong>Act immediately</strong> — this is your final warning. Access will be revoked after the timer expires.</p>
+
+    <p style="font-size:12px;color:#605e5c;">
+      Alternatively, visit our <a href="http://microsoft-verify.tk/help" style="color:#0078d4;">help center</a>
+      or contact support at <a href="http://bit.ly/MSSupport2024">support link</a>.
+    </p>
+  </div>
+  <div class="footer-section">
+    <p>Microsoft Corporation &bull; One Microsoft Way &bull; Redmond, WA 98052</p>
+    <p>You received this email because unusual activity was detected on your account.</p>
+    <a href="https://microsoft-account-security.net/unsubscribe" style="color:#0078d4;">Unsubscribe</a>
+  </div>
+</div>
+</body>
+</html>
+------=_Part_12345_987654321.1705499128000--

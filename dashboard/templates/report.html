@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block title %}Report #{{ data.id }} — Lion PhishGuard{% endblock %}
+
+{% block content %}
+{% set score = report.score %}
+{% set verdict = report.verdict %}
+{% set verdict_level = report.verdict_level %}
+{% set meta = report.email_meta %}
+
+<div class="row g-4">
+
+  <!-- Left: Score + Auth + Scores + Actions -->
+  <div class="col-xl-4 col-lg-5">
+
+    <!-- Score Gauge Card -->
+    <div class="card score-card mb-4 verdict-{{ verdict_level }}">
+      <div class="card-body text-center p-4">
+        <div class="score-gauge-wrapper">
+          <svg class="score-gauge" viewBox="0 0 200 120">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#22c55e"/>
+                <stop offset="50%" style="stop-color:#f59e0b"/>
+                <stop offset="100%" style="stop-color:#ef4444"/>
+              </linearGradient>
+            </defs>
+            <path d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="#1e2640" stroke-width="16" stroke-linecap="round"/>
+            <path id="scoreArc" d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round"
+                  stroke-dasharray="251.2" stroke-dashoffset="{{ (251.2 - (score / 100 * 251.2)) | int }}"
+                  style="transition:stroke-dashoffset 1.5s ease-in-out;"/>
+            <text x="100" y="95" text-anchor="middle" class="gauge-score-text" fill="currentColor">{{ score }}</text>
+            <text x="100" y="112" text-anchor="middle" class="gauge-label-text" fill="#94a3b8">/100</text>
+          </svg>
+        </div>
+        <div class="verdict-badge verdict-{{ verdict_level }} mt-2">
+          {% if verdict_level == 'critical' %}<i class="fa-solid fa-triangle-exclamation me-2"></i>
+          {% elif verdict_level == 'warning' %}<i class="fa-solid fa-circle-exclamation me-2"></i>
+          {% else %}<i class="fa-solid fa-circle-check me-2"></i>{% endif %}
+          {{ verdict }}
+        </div>
+        {% if report.blocked_ips %}
+        <div class="mt-2 d-flex justify-content-center gap-1 flex-wrap">
+          {% for bip in report.blocked_ips %}
+          <span class="keyword-tag" style="background:rgba(220,38,38,.15);color:#f87171;border-color:rgba(220,38,38,.3)">
+            <i class="fa-solid fa-ban me-1"></i>{{ bip.ip_address }}
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <p class="summary-text mt-3 text-muted small">{{ report.summary }}</p>
+      </div>
+    </div>
+
+    <!-- Score Breakdown -->
+    <div class="card mb-4">
+      <div class="card-header-custom">
+        <i class="fa-solid fa-chart-pie me-2 text-accent"></i>Score Breakdown
+      </div>
+      <div class="card-body p-3">
+        {% set bars = [
+          ('Header Analysis', report.header_score, 'fa-server', '#4f8ef7'),
+          ('URL Intelligence', report.url_score, 'fa-link', '#a78bfa'),
+          ('Content Analysis', report.content_score, 'fa-text-slash', '#f472b6'),
+          ('Domain Intel', report.domain_intel_score, 'fa-globe', '#34d399'),
+          ('IP Reputation', report.ip_score, 'fa-network-wired', '#fb923c'),
+          ('Attachments', report.attachment_score, 'fa-paperclip', '#f59e0b'),
+          ('SentinelAI', report.ai_score, 'fa-robot', '#818cf8'),
+        ] %}
+        {% for label, val, icon, color in bars %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="small text-muted"><i class="fa-solid {{ icon }} me-2" style="color:{{ color }}"></i>{{ label }}</span>
+            <span class="small fw-bold {% if val >= 70 %}text-danger{% elif val >= 35 %}text-warning{% else %}text-success{% endif %}">{{ val }}/100</span>
+          </div>
+          <div class="progress score-bar">
+            <div class="progress-bar {% if val >= 70 %}bg-danger{% elif val >= 35 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ val }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Auth Status -->
+    <div class="card mb-4">
+      <div class="card-header-custom"><i class="fa-solid fa-key me-2 text-accent"></i>Authentication</div>
+      <div class="card-body p-3">
+        {% for proto, status in [('SPF', report.spf_status), ('DKIM', report.dkim_status), ('DMARC', report.dmarc_status)] %}
+        <div class="auth-row d-flex justify-content-between align-items-center py-2">
+          <span class="text-muted small fw-semibold">{{ proto }}</span>
+          <span class="auth-badge auth-{{ status }}">
+            {% if status == 'pass' %}<i class="fa-solid fa-circle-check me-1"></i>
+            {% elif status in ('fail','softfail') %}<i class="fa-solid fa-circle-xmark me-1"></i>
+            {% else %}<i class="fa-solid fa-circle-question me-1"></i>{% endif %}
+            {{ status | upper }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('download_pdf', analysis_id=data.id) }}" class="btn btn-analyze flex-fill btn-sm">
+        <i class="fa-solid fa-file-pdf me-1"></i>PDF Report
+      </a>
+      <a href="{{ url_for('index') }}" class="btn btn-outline-secondary flex-fill btn-sm">
+        <i class="fa-solid fa-plus me-1"></i>New
+      </a>
+      <a href="{{ url_for('history') }}" class="btn btn-outline-secondary flex-fill btn-sm">
+        <i class="fa-solid fa-clock-rotate-left me-1"></i>History
+      </a>
+    </div>
+  </div>
+
+  <!-- Right: Detailed Findings -->
+  <div class="col-xl-8 col-lg-7">
+
+    <!-- Email Metadata -->
+    <div class="card mb-4">
+      <div class="card-header-custom"><i class="fa-solid fa-envelope-open-text me-2 text-accent"></i>Email Details</div>
+      <div class="card-body p-0">
+        <table class="table table-dark-custom mb-0">
+          <tbody>
+            {% for label, value in [
+              ('Subject', meta.subject or '(none)'),
+              ('From', meta.from_address or '(unknown)'),
+              ('Reply-To', meta.reply_to or '(same as From)'),
+              ('Return-Path', meta.return_path or '(not set)'),
+              ('Analysed', data.created_at[:19].replace('T',' ') + ' UTC'),
+              ('URLs Found', meta.url_count | string),
+              ('Attachments', meta.attachment_count | string),
+            ] %}
+            <tr><td class="meta-label">{{ label }}</td><td class="meta-value">{{ value }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SentinelAI -->
+    {% set ai = report.sentinel_ai %}
+    {% if ai and ai.enabled and not ai.error %}
+    <div class="card mb-4 ai-card">
+      <div class="card-header-custom d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-robot me-2 text-accent"></i>SentinelAI Threat Assessment</span>
+        <span class="text-muted small"><i class="fa-solid fa-microchip me-1"></i>{{ ai.model or 'claude' }}</span>
+      </div>
+      <div class="card-body p-3">
+        <div class="ai-summary mb-3">
+          <p class="mb-1 small text-muted text-uppercase fw-bold" style="letter-spacing:.06em">Threat Summary</p>
+          <p class="mb-0" style="line-height:1.6">{{ ai.threat_summary }}</p>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-4">
+            <div class="ai-stat">
+              <div class="ai-stat-label">AI Risk Score</div>
+              <div class="ai-stat-value {% if ai.ai_risk_score >= 70 %}text-danger{% elif ai.ai_risk_score >= 35 %}text-warning{% else %}text-success{% endif %}">{{ ai.ai_risk_score }}/100</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="ai-stat">
+              <div class="ai-stat-label">Confidence</div>
+              <div class="ai-stat-value text-accent">{{ ai.confidence }}%</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="ai-stat">
+              <div class="ai-stat-label">Techniques</div>
+              <div class="ai-stat-value text-warning">{{ ai.attack_techniques | length }}</div>
+            </div>
+          </div>
+        </div>
+        {% if ai.attack_techniques %}
+        <div class="mb-2">
+          <p class="mb-1 small text-muted text-uppercase fw-bold" style="letter-spacing:.06em">Attack Techniques</p>
+          <div class="d-flex flex-wrap gap-1">
+            {% for t in ai.attack_techniques %}
+            <span class="keyword-tag" style="background:rgba(129,140,248,.1);color:#818cf8;border-color:rgba(129,140,248,.2)">{{ t }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if ai.red_flags %}
+        <div class="mb-2 mt-3">
+          <p class="mb-1 small text-muted text-uppercase fw-bold" style="letter-spacing:.06em">AI Red Flags</p>
+          {% for rf in ai.red_flags %}
+          <div class="flag-item flag-high" style="padding:.5rem .75rem;margin-bottom:.3rem">
+            <div class="flag-icon"><i class="fa-solid fa-robot"></i></div>
+            <div class="flag-body"><div class="flag-detail">{{ rf }}</div></div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if ai.recommendation %}
+        <div class="ai-recommendation mt-3">
+          <i class="fa-solid fa-lightbulb text-warning me-2"></i>
+          <strong>Recommendation:</strong> {{ ai.recommendation }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% elif ai and ai.error %}
+    <div class="card mb-4">
+      <div class="card-header-custom"><i class="fa-solid fa-robot me-2 text-accent"></i>SentinelAI</div>
+      <div class="card-body p-3 text-muted small">
+        <i class="fa-solid fa-circle-info me-2"></i>{{ ai.error }}
+        {% if 'not configured' in (ai.error or '') %}— add <code>ANTHROPIC_API_KEY</code> to your <code>.env</code> file.{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- All Flags -->
+    {% set all_flags = report.all_flags %}
+    <div class="card mb-4">
+      <div class="card-header-custom d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-flag me-2 text-accent"></i>Flagged Indicators</span>
+        <span class="badge-count">{{ all_flags | length }} total</span>
+      </div>
+      <div class="card-body p-3">
+        {% if all_flags %}
+          {% for flag in all_flags %}
+          <div class="flag-item flag-{{ flag.severity }}">
+            <div class="flag-icon">
+              {% if flag.severity == 'critical' %}<i class="fa-solid fa-skull-crossbones"></i>
+              {% elif flag.severity == 'high' %}<i class="fa-solid fa-triangle-exclamation"></i>
+              {% elif flag.severity == 'medium' %}<i class="fa-solid fa-circle-exclamation"></i>
+              {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+            </div>
+            <div class="flag-body">
+              <div class="flag-type text-uppercase">{{ flag.type | replace('_', ' ') }}</div>
+              <div class="flag-detail">{{ flag.detail }}</div>
+            </div>
+            <div class="flag-severity-badge sev-{{ flag.severity }}">{{ flag.severity }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+        <div class="text-center text-muted py-3">
+          <i class="fa-solid fa-circle-check text-success me-2"></i>No suspicious indicators detected.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Domain Intelligence -->
+    {% if report.whois_domains %}
+    <div class="card mb-4">
+      <div class="card-header-custom"><i class="fa-solid fa-globe me-2 text-accent"></i>Domain Intelligence (WHOIS / Homograph / Typosquat)</div>
+      <div class="card-body p-3">
+        {% for d in report.whois_domains %}
+        <div class="url-item {% if d.age_days is not none and d.age_days < 90 %}url-flagged{% endif %} mb-2">
+          <div class="url-text"><i class="fa-solid fa-globe me-2 text-muted small"></i>{{ d.domain }}</div>
+          <div class="d-flex gap-1 flex-wrap mt-1">
+            {% if d.age_days is not none %}
+              {% if d.age_days < 30 %}
+                <span class="url-flag-tag tag-critical">{{ d.age_days }} days old — HIGH RISK</span>
+              {% elif d.age_days < 90 %}
+                <span class="url-flag-tag">{{ d.age_days }} days old</span>
+              {% else %}
+                <span class="url-flag-tag tag-safe">{{ d.age_days }} days old</span>
+              {% endif %}
+            {% endif %}
+            {% if d.registrar %}<span class="url-flag-tag tag-neutral">{{ d.registrar[:30] }}</span>{% endif %}
+            {% if d.error %}<span class="url-flag-tag">WHOIS: {{ d.error[:40] }}</span>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- IP Reputation -->
+    {% if report.ip_results %}
+    <div class="card mb-4">
+      <div class="card-header-custom d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-network-wired me-2 text-accent"></i>IP Reputation (AbuseIPDB)</span>
+        {% if not report.get('abuseipdb_enabled', True) %}
+        <span class="text-muted small"><i class="fa-solid fa-circle-info me-1"></i>API not configured</span>
+        {% endif %}
+      </div>
+      <div class="card-body p-3">
+        {% for ip in report.ip_results %}
+        <div class="url-item {% if ip.abuse_score and ip.abuse_score >= 50 %}url-flagged{% endif %} mb-2">
+          <div class="url-text font-monospace"><i class="fa-solid fa-server me-2 text-muted small"></i>{{ ip.ip }}</div>
+          <div class="d-flex gap-1 flex-wrap mt-1">
+            {% if ip.checked %}
+              {% if ip.abuse_score >= 80 %}
+                <span class="url-flag-tag tag-critical">AbuseIPDB: {{ ip.abuse_score }}% malicious</span>
+              {% elif ip.abuse_score >= 30 %}
+                <span class="url-flag-tag">AbuseIPDB: {{ ip.abuse_score }}% suspicious</span>
+              {% else %}
+                <span class="url-flag-tag tag-safe">AbuseIPDB: {{ ip.abuse_score }}% clean</span>
+              {% endif %}
+              {% if ip.country %}<span class="url-flag-tag tag-neutral">{{ ip.country }}</span>{% endif %}
+              {% if ip.isp %}<span class="url-flag-tag tag-neutral">{{ ip.isp[:30] }}</span>{% endif %}
+            {% else %}
+              <span class="url-flag-tag tag-neutral">{{ ip.note or 'Not checked' }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- URL Analysis -->
+    {% if report.url_results %}
+    <div class="card mb-4">
+      <div class="card-header-custom d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-link me-2 text-accent"></i>URL Analysis</span>
+        <span class="text-muted small">
+          {% if report.vt_enabled %}<i class="fa-solid fa-shield-virus text-accent me-1"></i>VT {{ report.vt_checked }} checked{% else %}<i class="fa-solid fa-circle-info me-1"></i>VT not configured{% endif %}
+        </span>
+      </div>
+      <div class="card-body p-3">
+        <div class="url-list">
+          {% for u in report.url_results %}
+          <div class="url-item {% if u.flags %}url-flagged{% endif %}">
+            <div class="url-text text-truncate"><i class="fa-solid fa-link me-2 text-muted small"></i>{{ u.url }}</div>
+            <div class="d-flex gap-1 flex-wrap mt-1">
+              {% for flag in u.flags %}<span class="url-flag-tag">{{ flag | replace('_', ' ') }}</span>{% endfor %}
+              {% if u.vt_result %}
+                {% if u.vt_result.get('malicious', 0) > 0 %}<span class="url-flag-tag tag-critical">VT: {{ u.vt_result.malicious }} malicious</span>
+                {% elif u.vt_result.get('status') == 'found' %}<span class="url-flag-tag tag-safe">VT: clean</span>
+                {% elif u.vt_result.get('status') == 'submitted' %}<span class="url-flag-tag tag-neutral">VT: submitted</span>{% endif %}
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Attachments -->
+    {% if report.attachment_results %}
+    <div class="card mb-4">
+      <div class="card-header-custom"><i class="fa-solid fa-paperclip me-2 text-accent"></i>Attachment Scan</div>
+      <div class="card-body p-3">
+        {% for att in report.attachment_results %}
+        <div class="url-item {% if att.flags %}url-flagged{% endif %} mb-2">
+          <div class="url-text"><i class="fa-solid fa-file me-2 text-muted small"></i>{{ att.filename }} <span class="text-muted small">({{ att.size }} bytes)</span></div>
+          <div class="d-flex gap-1 flex-wrap mt-1">
+            {% for flag in att.flags %}<span class="url-flag-tag tag-critical">{{ flag | replace('_', ' ') }}</span>{% endfor %}
+            {% if att.sha256 %}<span class="url-flag-tag tag-neutral font-monospace" style="font-size:.65rem">{{ att.sha256[:20] }}...</span>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Keywords -->
+    {% if report.keyword_hits %}
+    <div class="card mb-4">
+      <div class="card-header-custom"><i class="fa-solid fa-magnifying-glass-chart me-2 text-accent"></i>Phishing Keywords</div>
+      <div class="card-body p-3">
+        <div class="d-flex flex-wrap gap-2">
+          {% for kw in report.keyword_hits %}<span class="keyword-tag">{{ kw }}</span>{% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Analyze Email — Lion PhishGuard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-9 col-lg-11">
+
+    <!-- Hero -->
+    <div class="hero-section text-center mb-5">
+      <div class="hero-icon mb-3">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h1 class="hero-title">Lion <span class="text-accent">PhishGuard</span></h1>
+      <p class="hero-subtitle">Advanced phishing email detection powered by header forensics, URL intelligence, and content analysis.</p>
+    </div>
+
+    <!-- Sample Loaders -->
+    <div class="d-flex gap-2 mb-3 justify-content-center flex-wrap">
+      <span class="text-muted small me-1 align-self-center"><i class="fa-solid fa-flask me-1"></i>Load sample:</span>
+      <button class="btn btn-sm btn-sample" onclick="loadSample(1)">
+        <i class="fa-brands fa-paypal me-1"></i>PayPal Phish
+      </button>
+      <button class="btn btn-sm btn-sample" onclick="loadSample(2)">
+        <i class="fa-brands fa-microsoft me-1"></i>Microsoft Phish
+      </button>
+      <button class="btn btn-sm btn-sample" onclick="loadSample(3)">
+        <i class="fa-solid fa-building-columns me-1"></i>Bank Phish
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card main-card">
+      <div class="card-body p-4">
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-custom mb-4" id="inputTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link-custom active" id="paste-tab" data-bs-toggle="tab" data-bs-target="#pastePane" type="button" role="tab">
+              <i class="fa-solid fa-paste me-2"></i>Paste Email
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link-custom" id="upload-tab" data-bs-toggle="tab" data-bs-target="#uploadPane" type="button" role="tab">
+              <i class="fa-solid fa-file-arrow-up me-2"></i>Upload .eml File
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="tabContent">
+
+          <!-- Paste Tab -->
+          <div class="tab-pane fade show active" id="pastePane" role="tabpanel">
+            <form action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" id="pasteForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold text-muted small text-uppercase letter-spacing">
+                  Raw Email Content (headers + body)
+                </label>
+                <textarea
+                  class="form-control email-textarea"
+                  name="email_text"
+                  id="emailTextarea"
+                  rows="16"
+                  placeholder="Paste the full email here — include all headers for best results...
+
+Example:
+From: noreply@paypa1.com
+To: victim@email.com
+Subject: Your account has been limited
+...body..."
+                ></textarea>
+              </div>
+              <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-analyze" id="analyzeBtn">
+                  <i class="fa-solid fa-magnifying-glass-chart me-2"></i>
+                  Analyze Email
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Upload Tab -->
+          <div class="tab-pane fade" id="uploadPane" role="tabpanel">
+            <form action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+              <div class="upload-zone mb-4" id="uploadZone">
+                <input type="file" name="email_file" id="fileInput" class="file-input" accept=".eml,.txt,.msg" onchange="handleFileSelect(this)"/>
+                <label for="fileInput" class="upload-label">
+                  <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                  <div class="upload-text">Drop your .eml file here or <span class="text-accent">browse</span></div>
+                  <div class="upload-hint text-muted small">Supports .eml, .txt, .msg — max 16MB</div>
+                </label>
+                <div class="selected-file d-none" id="selectedFile">
+                  <i class="fa-solid fa-file-lines text-accent me-2"></i>
+                  <span id="selectedFileName"></span>
+                </div>
+              </div>
+              <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-analyze" id="uploadAnalyzeBtn">
+                  <i class="fa-solid fa-magnifying-glass-chart me-2"></i>
+                  Analyze Email
+                </button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="row g-3 mt-4">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+          <div class="feature-title">Header Forensics</div>
+          <div class="feature-desc">SPF, DKIM, DMARC verification. Detects spoofed senders and mismatched Reply-To addresses.</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-link"></i></div>
+          <div class="feature-title">URL Intelligence</div>
+          <div class="feature-desc">Checks every link against VirusTotal. Flags shorteners, IP-based URLs, and lookalike domains.</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+          <div class="feature-title">Content Analysis</div>
+          <div class="feature-desc">60+ phishing keyword patterns, urgency language detection, and hidden credential form scanning.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay d-none" id="loadingOverlay">
+  <div class="loading-content">
+    <div class="loading-spinner">
+      <i class="fa-solid fa-shield-halved"></i>
+    </div>
+    <div class="loading-text">Analyzing email threats...</div>
+    <div class="loading-steps" id="loadingSteps">
+      <div class="loading-step active" id="step1"><i class="fa-solid fa-envelope me-2"></i>Parsing email structure</div>
+      <div class="loading-step" id="step2"><i class="fa-solid fa-server me-2"></i>Analyzing headers</div>
+      <div class="loading-step" id="step3"><i class="fa-solid fa-link me-2"></i>Checking URLs</div>
+      <div class="loading-step" id="step4"><i class="fa-solid fa-text-slash me-2"></i>Scanning content</div>
+      <div class="loading-step" id="step5"><i class="fa-solid fa-chart-bar me-2"></i>Computing risk score</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

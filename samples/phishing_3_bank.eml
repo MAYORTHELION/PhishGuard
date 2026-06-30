@@ -1,0 +1,112 @@
+Delivered-To: johndoe@email.com
+Received: from mail.chase-secure-alerts.com (unknown [194.165.16.78])
+        by mx.email.com with ESMTP id c6gh34567;
+        Fri, 19 Jan 2024 09:42:17 -0500
+Received: from [10.0.0.5] (unknown [194.165.16.78])
+        by mail.chase-secure-alerts.com (Postfix) with ESMTPSA id A3B4C5D6;
+        Fri, 19 Jan 2024 09:42:14 -0500 (EST)
+Authentication-Results: mx.email.com;
+       spf=fail (email.com: 194.165.16.78 is not authorized to send from chase-secure-alerts.com) smtp.mailfrom=alerts@chase-secure-alerts.com;
+       dkim=fail (bad signature) header.d=chase-secure-alerts.com;
+       dmarc=fail
+Return-Path: <noreply@data-harvest-backend.ru>
+From: Chase Bank Security <alerts@chase-secure-alerts.com>
+To: johndoe@email.com
+Reply-To: chase.verify.2024@gmail.com
+Date: Fri, 19 Jan 2024 09:42:11 -0500
+Subject: [SECURITY ALERT] Unusual Sign-In Activity Detected on Your Chase Account
+Message-ID: <20240119094211.c3d4e5f6@chase-secure-alerts.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+X-Originating-IP: [194.165.16.78]
+X-Spam-Status: No
+X-Chase-Alert-ID: CHK-2024-0119-887432
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #f0f0f0; color: #333; }
+  .email-wrapper { max-width: 620px; margin: 20px auto; }
+  .hdr { background: #117ACA; padding: 20px 30px; }
+  .hdr-logo { color: #fff; font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+  .content { background: #fff; padding: 30px; }
+  .alert-top { background: #d32f2f; color: #fff; padding: 14px 20px; margin: -30px -30px 24px -30px; font-weight: bold; font-size: 15px; }
+  .info-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  .info-table td { padding: 8px 10px; border: 1px solid #ddd; }
+  .info-table td:first-child { background: #f5f5f5; font-weight: bold; width: 35%; }
+  .cta { display: inline-block; background: #117ACA; color: #fff !important; text-decoration: none; padding: 13px 32px; border-radius: 3px; font-weight: bold; font-size: 15px; margin: 20px 0; }
+  .warning-box { background: #FFF3E0; border: 1px solid #FF9800; padding: 12px 16px; margin: 20px 0; border-radius: 3px; font-size: 13px; }
+  .ftr { background: #f5f5f5; padding: 16px 30px; border-top: 3px solid #117ACA; font-size: 11px; color: #777; }
+</style>
+</head>
+<body>
+<div class="email-wrapper">
+  <div class="hdr">
+    <div class="hdr-logo">CHASE</div>
+  </div>
+  <div class="content">
+    <div class="alert-top">
+      &#128680; SECURITY ALERT: Suspicious Activity Detected
+    </div>
+
+    <p>Dear Valued Customer,</p>
+
+    <p>We have detected <strong>unusual sign-in activity</strong> on your Chase checking account.
+    An unauthorized access attempt was made from the following location:</p>
+
+    <table class="info-table">
+      <tr><td>Date &amp; Time</td><td>January 19, 2024 at 09:38 AM EST</td></tr>
+      <tr><td>IP Address</td><td>http://197.210.88.45 — Lagos, Nigeria</td></tr>
+      <tr><td>Device</td><td>Unknown Android device</td></tr>
+      <tr><td>Attempted Action</td><td>Wire transfer of $4,850.00</td></tr>
+      <tr><td>Status</td><td><strong style="color:red;">BLOCKED — Verify to restore access</strong></td></tr>
+    </table>
+
+    <div class="warning-box">
+      &#9888; <strong>Your account has been temporarily suspended</strong> to protect your funds.
+      You must verify your identity within 48 hours or your account will be permanently closed
+      and all funds frozen pending investigation.
+    </div>
+
+    <p>To restore access and confirm your identity, click the button below immediately:</p>
+
+    <div style="text-align:center;">
+      <a href="http://chase-secure-alerts.com/verify?session=A8F3K2&acct=****4892&token=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjoiam9obmRvZSIsImV4cCI6MTcwNTY5MTMzMX0.abc" class="cta">
+        Secure My Account Now
+      </a>
+    </div>
+
+    <p>You will be asked to confirm:</p>
+    <ul style="margin:10px 0 10px 20px;font-size:13px;line-height:1.8;">
+      <li>Online banking username and password</li>
+      <li>Chase debit card number and PIN</li>
+      <li>Social Security Number (for identity verification)</li>
+      <li>One-Time Passcode sent to your phone</li>
+    </ul>
+
+    <p>For additional assistance, visit our secure portal at
+      <a href="http://chase-verify.cf/customer-service">chase-verify.cf/customer-service</a>
+      or call <a href="http://chase-secure-alerts.com/callback">1-800-CHASE-HELP</a>.
+    </p>
+
+    <p style="font-size:12px;color:#999;margin-top:20px;">
+      <strong>Act now</strong> — failure to verify your account within the next 48 hours will result
+      in permanent account closure. This is your final notice. Do not ignore this message.
+    </p>
+  </div>
+  <div class="ftr">
+    <p>&copy; 2024 JPMorgan Chase &amp; Co. All rights reserved.</p>
+    <p>383 Madison Avenue, New York, NY 10017</p>
+    <p style="margin-top:6px;">
+      <a href="http://tinyurl.com/chase-unsub24" style="color:#117ACA;">Unsubscribe</a> &nbsp;|&nbsp;
+      <a href="http://bit.ly/ChasePrivacy24" style="color:#117ACA;">Privacy Policy</a>
+    </p>
+    <!-- hidden: id=usr8834 track=open pixel=1x1 campaign=Q1-2024-bank-phish -->
+  </div>
+</div>
+</body>
+</html>
